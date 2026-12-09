@@ -125,6 +125,11 @@ LinRegOutliers.ccf
 LinRegOutliers.atkinson94
 ```
 
+## Forward Search with Minimum Deletion Residual Monitoring
+```@docs
+LinRegOutliers.forwardsearch
+```
+
 ## BACON Algorithm (Billor & Hadi & Velleman (2000))
 ```@docs
 LinRegOutliers.bacon

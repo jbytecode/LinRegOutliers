@@ -201,6 +201,10 @@ import .CCF: ccf
 include("atkinson94.jl")
 import .Atkinson94: atkinson94
 
+# Forward search with minimum deletion residual monitoring
+include("forwardsearch.jl")
+import .ForwardSearch: forwardsearch
+
 include("atkinsonstalactiteplot.jl")
 import .AtkinsonPlot: atkinsonstalactiteplot, generate_stalactite_plot
 
@@ -311,6 +315,7 @@ export robhatreg
 export catline
 export robpcr
 export robpls
+export forwardsearch
 
 
 # Snoop-Precompile 

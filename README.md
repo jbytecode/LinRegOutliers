@@ -38,6 +38,7 @@ A Julia package for outlier detection in linear regression.
 - Imon (2005) Algorithm
 - Barratt & Angeris & Boyd (2020) CCF algorithm
 - Atkinson (1994) Forward Search Algorithm
+- Forward Search with minimum deletion residual monitoring (Atkinson & Riani)
 - BACON Algorithm (Billor & Hadi & Velleman (2000))
 - Hadi (1994) Algorithm
 - Chatterjee & Mächler (1997)
