@@ -1,5 +1,7 @@
 # v0.11.11 (Upcoming Release)
 
+- Implement Robust Principal Component Regression (`robpcr()`).
+
 
 # v0.11.10
 

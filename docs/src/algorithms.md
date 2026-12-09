@@ -160,6 +160,11 @@ LinRegOutliers.deepestregression
 LinRegOutliers.robhatreg
 ```
 
+## Robust Principal Component Regression
+```@docs
+LinRegOutliers.robpcr
+```
+
 
 
 

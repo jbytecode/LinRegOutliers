@@ -230,6 +230,10 @@ import .RobustHatRegression: robhatreg
 include("catline.jl")
 import .Catline: catline
 
+# Robust Principal Component Regression
+include("robpcr.jl")
+import .RobustPCR: robpcr
+
 # All-in-one
 include("summary.jl")
 import .Summary: detectOutliers
@@ -296,6 +300,7 @@ export theilsen
 export deepestregression
 export robhatreg
 export catline
+export robpcr
 
 
 # Snoop-Precompile 
