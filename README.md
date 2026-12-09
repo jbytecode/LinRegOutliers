@@ -44,6 +44,8 @@ A Julia package for outlier detection in linear regression.
 - Theil-Sen estimator for multiple regression
 - Deepest Regression Estimator
 - Robust Hat Matrix based Initial Subset Regressor
+- Robust Principal Component Regression
+- Robust Partial Least Squares Regression
 - Summary
 
 ## Installation

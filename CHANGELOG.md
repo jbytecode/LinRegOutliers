@@ -1,6 +1,7 @@
 # v0.11.11 (Upcoming Release)
 
 - Implement Robust Principal Component Regression (`robpcr()`).
+- Implement Robust Partial Least Squares Regression (`robpls()`).
 
 
 # v0.11.10

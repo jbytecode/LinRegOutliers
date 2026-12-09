@@ -234,6 +234,10 @@ import .Catline: catline
 include("robpcr.jl")
 import .RobustPCR: robpcr
 
+# Robust Partial Least Squares
+include("robpls.jl")
+import .RobustPLS: robpls
+
 # All-in-one
 include("summary.jl")
 import .Summary: detectOutliers
@@ -301,6 +305,7 @@ export deepestregression
 export robhatreg
 export catline
 export robpcr
+export robpls
 
 
 # Snoop-Precompile 

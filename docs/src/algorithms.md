@@ -165,6 +165,11 @@ LinRegOutliers.robhatreg
 LinRegOutliers.robpcr
 ```
 
+## Robust Partial Least Squares Regression
+```@docs
+LinRegOutliers.robpls
+```
+
 
 
 
