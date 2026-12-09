@@ -10,46 +10,46 @@ A Julia package for outlier detection in linear regression.
 
 ## Implemented Methods
 
-- Ordinary Least Squares and Weighted Least Squares regression 
-- Regression diagnostics (DFBETA, DFFIT, CovRatio, Cook's Distance, Mahalanobis, Hadi's measure, etc.)
-- Hadi & Simonoff (1993)
-- Kianifard & Swallow (1989)
-- Sebert & Montgomery & Rollier (1998)
-- Least Median of Squares 
-- Least Trimmed Squares 
-- Yohai (1987) MM-estimator
-- Huber (1973) M-estimator
-- Minimum Volume Ellipsoid (MVE)
-- MVE & LTS Plot 
-- Billor & Chatterjee & Hadi (2006)
-- Pena & Yohai (1995)
-- Pena & Yohai (1999)
-- Satman (2013)
-- Satman (2015)
-- Setan & Halim & Mohd (2000)
-- Least Absolute Deviations (LAD)
-- Quantile Regression Parameter Estimation (quantileregression)
-- Least Trimmed Absolute Deviations (LTA)
-- Hadi (1992)
-- Marchette & Solka (2003) Data Images
-- Satman's GA based LTS estimation (2012)
-- Fischler & Bolles (1981) RANSAC Algorithm
-- Minimum Covariance Determinant Estimator
-- Imon (2005) Algorithm
-- Barratt & Angeris & Boyd (2020) CCF algorithm
 - Atkinson (1994) Forward Search Algorithm
 - Atkinson (1994) Stalactite Plot
-- Forward Search with minimum deletion residual monitoring (Atkinson & Riani)
 - BACON Algorithm (Billor & Hadi & Velleman (2000))
-- Hadi (1994) Algorithm
+- Barratt & Angeris & Boyd (2020) CCF algorithm
+- Billor & Chatterjee & Hadi (2006)
 - Chatterjee & Mächler (1997)
-- Hubert & Rousseeuw (1998) Catline estimator
-- Theil-Sen estimator for multiple regression
 - Deepest Regression Estimator
+- Fischler & Bolles (1981) RANSAC Algorithm
+- Forward Search with minimum deletion residual monitoring (Atkinson & Riani)
+- Hadi & Simonoff (1993)
+- Hadi (1992)
+- Hadi (1994) Algorithm
+- Huber (1973) M-estimator
+- Hubert & Rousseeuw (1998) Catline estimator
+- Imon (2005) Algorithm
+- Kianifard & Swallow (1989)
+- Least Absolute Deviations (LAD)
+- Least Median of Squares 
+- Least Trimmed Absolute Deviations (LTA)
+- Least Trimmed Squares 
+- Marchette & Solka (2003) Data Images
+- Minimum Covariance Determinant Estimator
+- Minimum Volume Ellipsoid (MVE)
+- MVE & LTS Plot 
+- Ordinary Least Squares and Weighted Least Squares regression 
+- Pena & Yohai (1995)
+- Pena & Yohai (1999)
+- Quantile Regression Parameter Estimation (quantileregression)
+- Regression diagnostics (DFBETA, DFFIT, CovRatio, Cook's Distance, Mahalanobis, Hadi's measure, etc.)
 - Robust Hat Matrix based Initial Subset Regressor
-- Robust Principal Component Regression
 - Robust Partial Least Squares Regression
+- Robust Principal Component Regression
+- Satman (2013)
+- Satman (2015)
+- Satman's GA based LTS estimation (2012)
+- Sebert & Montgomery & Rollier (1998)
+- Setan & Halim & Mohd (2000)
 - Summary
+- Theil-Sen estimator for multiple regression
+- Yohai (1987) MM-estimator
 
 ## Installation
 
