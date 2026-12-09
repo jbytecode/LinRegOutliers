@@ -1,4 +1,6 @@
-# v0.11.11 (Upcoming Release)
+# v0.11.12 (Upcoming Release)
+
+# v0.11.11
 
 - Implement Huber M-estimator (`huber()`).
 - Implement Forward Search with minimum deletion residual monitoring (`forwardsearch()`).
