@@ -37,7 +37,21 @@
 
 
 
-    @testset "Without errors" begin
+    @testset "Newly added methods" begin
+        smiley = " 😔 "
+        methods = ["mm", "ccf", "py99", "robpcr", "robpls"]
+        sett = LinRegOutliers.createRegressionSetting(@formula(y ~ x1 + x2 + x3), hbk)
+        result = LinRegOutliers.detectOutliers(sett, methods=methods)
+
+        @test names(result) == methods
+        @test size(result, 1) == 75
+        for i in 1:10
+            @test result[:, "robpcr"][i] == smiley
+            @test result[:, "robpls"][i] == smiley
+        end
+    end
+
+    @testset "Unknown method" begin
         
         methods = [
             "unknown"

@@ -19,6 +19,11 @@ import ..Bacon: bacon
 import ..BCH: bch
 import ..Satman2013: satman2013
 import ..Satman2015: satman2015
+import ..Yohai87: mm
+import ..CCF: ccf
+import ..PY99: py99
+import ..RobustPCR: robpcr
+import ..RobustPLS: robpls
 
 import DataFrames: DataFrame
 
@@ -114,6 +119,36 @@ function detectOutliers(X::AbstractMatrix{Float64}, y::AbstractVector{Float64}; 
         elseif method == "imon2005"
             try
                 result = imon2005(X, y)["outliers"]
+            catch
+                result = Int[]
+            end
+        elseif method == "mm"
+            try
+                result = mm(X, y)["outliers"]
+            catch
+                result = Int[]
+            end
+        elseif method == "ccf"
+            try
+                result = ccf(X, y)["outliers"]
+            catch
+                result = Int[]
+            end
+        elseif method == "py99"
+            try
+                result = py99(X, y)["outliers"]
+            catch
+                result = Int[]
+            end
+        elseif method == "robpcr"
+            try
+                result = robpcr(X, y)["outliers"]
+            catch
+                result = Int[]
+            end
+        elseif method == "robpls"
+            try
+                result = robpls(X, y)["outliers"]
             catch
                 result = Int[]
             end

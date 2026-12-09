@@ -2,6 +2,7 @@
 
 - Implement Robust Principal Component Regression (`robpcr()`).
 - Implement Robust Partial Least Squares Regression (`robpls()`).
+- `detectOutliers()` supports the `"mm"`, `"ccf"`, `"py99"`, `"robpcr"` and `"robpls"` methods. They are opt-in and not part of the default method list.
 
 
 # v0.11.10
