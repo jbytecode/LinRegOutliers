@@ -30,6 +30,11 @@ LinRegOutliers.lts
 LinRegOutliers.mm
 ```
 
+## Huber (1973) M-estimator
+```@docs
+LinRegOutliers.huber
+```
+
 ## Minimum Volume Ellipsoid (MVE)
 ```@docs
 LinRegOutliers.mve

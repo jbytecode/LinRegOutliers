@@ -109,6 +109,10 @@ import .LTS: lts
 include("mm.jl")
 import .Yohai87: mm
 
+# Huber's M-estimator
+include("huber.jl")
+import .HuberM: huber
+
 
 # asm (2000) algorithm
 include("asm2000.jl")
@@ -282,6 +286,7 @@ export asm2000
 export lms
 export lts
 export mm
+export huber
 export mve, mcd
 export bch
 export py95, py95SuspectedObservations

@@ -1,5 +1,6 @@
 # v0.11.11 (Upcoming Release)
 
+- Implement Huber M-estimator (`huber()`).
 - Implement Robust Principal Component Regression (`robpcr()`).
 - Implement Robust Partial Least Squares Regression (`robpls()`).
 - `detectOutliers()` supports the `"mm"`, `"ccf"`, `"py99"`, `"robpcr"` and `"robpls"` methods. They are opt-in and not part of the default method list.

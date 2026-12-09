@@ -18,6 +18,7 @@ A Julia package for outlier detection in linear regression.
 - Least Median of Squares 
 - Least Trimmed Squares 
 - Yohai (1987) MM-estimator
+- Huber (1973) M-estimator
 - Minimum Volume Ellipsoid (MVE)
 - MVE & LTS Plot 
 - Billor & Chatterjee & Hadi (2006)
