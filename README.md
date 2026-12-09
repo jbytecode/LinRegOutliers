@@ -77,7 +77,39 @@ to make all the stuff be ready!
 
 
 ## Examples
-We provide some examples [here](https://github.com/jbytecode/LinRegOutliers/blob/master/examples.md).
+
+### Using the built-in `phones` data
+
+```julia
+using LinRegOutliers
+
+reg = createRegressionSetting(@formula(calls ~ year), phones)
+
+lts(reg)["outliers"]    # [14, 15, 16, 17, 18, 19, 20, 21]
+hs93(reg)["outliers"]   # [14, 15, 16, 17, 18, 19, 20, 21]
+smr98(reg)["outliers"]  # [15, 16, ..., 24]
+```
+
+### Using randomly generated data
+
+```julia
+using LinRegOutliers, Random
+
+Random.seed!(1234)
+n = 50
+x = randn(n)
+y = 1.0 .+ 2.0 .* x .+ 0.5 .* randn(n)
+y[1:3] .+= 15           # contaminate the first three observations
+
+df = DataFrame(x = x, y = y)
+reg = createRegressionSetting(@formula(y ~ x), df)
+
+lts(reg)["outliers"]    # [1, 2, 3]
+hs93(reg)["outliers"]   # [1, 2, 3]
+smr98(reg)["outliers"]  # [1, 2, 3, 7]
+```
+
+More examples are available [here](https://github.com/jbytecode/LinRegOutliers/blob/master/examples.md).
  
 ## Documentation
 Please check out the reference manual [here](https://jbytecode.github.io/LinRegOutliers/).
