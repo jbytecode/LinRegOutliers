@@ -38,7 +38,7 @@ function hadi1992_handle_singularity(S::AbstractMatrix{Float64})::AbstractMatrix
     for i = 1:p
         W[i, i] = 1 / max(values[i], lambda_s)
     end
-    newS = vectors * W * vectors
+    newS = vectors * W * vectors'
     return newS
 end
 

@@ -2,6 +2,7 @@
 
 - Update GitHub Actions dependencies to Node.js 24-compatible versions.
 - Use the native `aarch64` architecture for macOS CI runners.
+- Fix Hadi (1992) singular covariance handling on Julia 1.10.
 
 # v0.11.11
 
