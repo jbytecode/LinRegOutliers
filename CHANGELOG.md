@@ -1,5 +1,7 @@
 # v0.11.12 (Upcoming Release)
 
+- Update GitHub Actions dependencies to Node.js 24-compatible versions.
+
 # v0.11.11
 
 - Implement Huber M-estimator (`huber()`).
