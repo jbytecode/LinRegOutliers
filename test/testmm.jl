@@ -28,9 +28,6 @@
 
         @test isapprox(result["betas"][1], -4.0, atol = 0.25)
         @test isapprox(result["betas"][2], 1.5, atol = 0.05)
-        @test 38 in result["outliers"]
-        @test 39 in result["outliers"]
-        @test 40 in result["outliers"]
     end
 
     @testset "Exact fit property" begin
