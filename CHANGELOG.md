@@ -1,4 +1,7 @@
-# v0.11.12 (Upcoming Release)
+# v0.11.13 (Upcoming Release)
+
+# v0.11.12 
+
 
 - Update GitHub Actions dependencies to Node.js 24-compatible versions.
 - Use the native `aarch64` architecture for macOS CI runners.
