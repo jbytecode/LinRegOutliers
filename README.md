@@ -40,6 +40,7 @@ A Julia package for outlier detection in linear regression.
 - Quantile Regression Parameter Estimation (quantileregression)
 - Regression diagnostics (DFBETA, DFFIT, CovRatio, Cook's Distance, Mahalanobis, Hadi's measure, etc.)
 - Robust Hat Matrix based Initial Subset Regressor
+- Affine Equivariant Robust Hat Matrix based Regressor
 - Robust Partial Least Squares Regression
 - Robust Principal Component Regression
 - Satman (2013)

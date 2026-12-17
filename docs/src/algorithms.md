@@ -170,6 +170,11 @@ LinRegOutliers.deepestregression
 LinRegOutliers.robhatreg
 ```
 
+## Affine Equivariant Robust Hat Matrix based Regressor
+```@docs
+LinRegOutliers.robhatregics
+```
+
 ## Robust Principal Component Regression
 ```@docs
 LinRegOutliers.robpcr
