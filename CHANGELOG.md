@@ -3,6 +3,7 @@
 - Update GitHub Actions dependencies to Node.js 24-compatible versions.
 - Use the native `aarch64` architecture for macOS CI runners.
 - Fix Hadi (1992) singular covariance handling on Julia 1.10.
+- Implement the affine equivariant and deterministic robust hat matrix based LTS regression estimator (`robhatregics()`), which computes the robust hat matrix in invariant coordinates.
 
 # v0.11.11
 

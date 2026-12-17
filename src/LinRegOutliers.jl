@@ -231,7 +231,7 @@ import .DeepestRegression: deepestregression
 
 # Robust Hat matrix based regression 
 include("robhatreg.jl")
-import .RobustHatRegression: robhatreg
+import .RobustHatRegression: robhatreg, robhatregics
 
 
 # Catline 
@@ -311,7 +311,7 @@ export bacon
 export cm97
 export theilsen
 export deepestregression
-export robhatreg
+export robhatreg, robhatregics
 export catline
 export robpcr
 export robpls
