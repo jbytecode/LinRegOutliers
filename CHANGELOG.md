@@ -1,5 +1,8 @@
 # v0.11.13 (Upcoming Release)
 
+- Fix `satman2015()`: the basic subset selected by non-dominated sorting is now used as the start of the C-steps. Previously, the C-steps started from the first `h` rows of the data for models with an intercept. The results of `satman2015()` and the `"sat15"` method of `detectOutliers()` change.
+- `satman2015()` iterates C-steps until the h-subset does not change, so the result does not depend on the unit of the response.
+
 # v0.11.12 
 
 
