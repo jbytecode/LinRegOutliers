@@ -6,7 +6,7 @@ export iterateCSteps
 import ..Basis: RegressionSetting, @extractRegressionSetting, designMatrix, responseVector
 import ..OrdinaryLeastSquares: residuals, coef, olsf!, olsf
 
-import Distributions: sample!
+import Distributions: sample!, Normal, quantile, pdf
 import LinearAlgebra: mul!
 
 """
@@ -116,6 +116,30 @@ end
 
 """
 
+    consistencyfactor(h, n)
+
+Return the factor that makes the scale estimate based on the smallest h of n squared 
+residuals consistent for normally distributed errors.
+
+# Arguments
+- `h::Int`: Number of the smallest squared residuals.
+- `n::Int`: Number of observations.
+
+# References
+Croux, Christophe, and Gentiane Haesbroeck. "Influence function and efficiency of the 
+minimum covariance determinant scatter matrix estimator." Journal of Multivariate 
+Analysis 71.2 (1999): 161-190.
+"""
+function consistencyfactor(h::Int, n::Int)::Float64
+    h >= n && return 1.0
+    alpha = h / n
+    q = quantile(Normal(), (1.0 + alpha) / 2.0)
+    return 1.0 / sqrt(1.0 - 2.0 * q * pdf(Normal(), q) / alpha)
+end
+
+
+"""
+
     lts(setting; iters = nothing, crit = 2.5, earlystop = true)
 
 Perform the Fast-LTS (Least Trimmed Squares) algorithm for a given regression setting. 
@@ -135,7 +159,7 @@ subset to subset of clean observation of size h.
 
 # Output
 - `["betas"]`: Estimated regression coefficients
-- `["S"]`: Standard error of regression
+- `["S"]`: Scale estimate of the residuals, based on the best h-subset and corrected for consistency at the normal distribution
 - `["hsubset"]`: Best subset of clean observation of size h.
 - `["outliers"]`: Array of indices of outliers
 - `["scaled.residuals"]`: Array of scaled residuals
@@ -148,10 +172,10 @@ julia> reg = createRegressionSetting(@formula(calls ~ year), phones);
 julia> lts(reg)
 Dict{Any,Any} with 6 entries:
   "betas"            => [-56.5219, 1.16488]
-  "S"                => 1.10918
+  "S"                => 1.35364
   "hsubset"          => [11, 10, 5, 6, 23, 12, 13, 9, 24, 7, 3, 4, 8]
   "outliers"         => [14, 15, 16, 17, 18, 19, 20, 21]
-  "scaled.residuals" => [2.41447, 1.63472, 0.584504, 0.61617, 0.197052, -0.222066, -0.551027, -0.970146, -0.397538, -0.185558  …  …
+  "scaled.residuals" => [1.97843, 1.3395, 0.478946, 0.504894, 0.161466, -0.181962, -0.451515, -0.794943, -0.325745, -0.152047  …  …
   "objective"        => 3.43133
 ```
 
@@ -205,10 +229,10 @@ function lts(X::AbstractMatrix{Float64}, y::AbstractVector{Float64}; iters=nothi
     end
 
     ltsSsum = 0.0
-    @inbounds for i = 1:h
-        ltsSsum += abs2(ltsres[i])
+    @inbounds for idx in besthsubset
+        ltsSsum += abs2(ltsres[idx])
     end
-    ltsS = sqrt(ltsSsum / (h - p))
+    ltsS = sqrt(ltsSsum / (h - p)) * consistencyfactor(h, n)
 
     ltsresmean = 0.0
     @inbounds for idx in besthsubset

@@ -3,6 +3,8 @@
 - Fix `satman2015()`: the basic subset selected by non-dominated sorting is now used as the start of the C-steps. Previously, the C-steps started from the first `h` rows of the data for models with an intercept. The results of `satman2015()` and the `"sat15"` method of `detectOutliers()` change.
 - `satman2015()` iterates C-steps until the h-subset does not change, so the result does not depend on the unit of the response.
 - Fix uninitialized memory in `hadi1992()`: the off-diagonal elements of the eigenvalue matrix were not set to zero when the covariance matrix is singular, so the results could be wrong at random.
+- Fix the scale estimate of `lts()`: `S` is now calculated using the best h-subset. Previously, the residuals of the first `h` rows of the data were used, so `S`, `scaled.residuals` and `outliers` depended on the row order.
+- Multiply the scale estimate of `lts()` by the consistency factor for normally distributed errors. The `S`, `scaled.residuals` and `outliers` values of `lts()` change, `betas`, `hsubset` and `objective` do not. `robpcr()`, `mveltsplot()` and the `"lts"` method of `detectOutliers()` are also affected.
 
 # v0.11.12 
 
