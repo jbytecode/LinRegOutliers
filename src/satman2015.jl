@@ -4,14 +4,11 @@ module Satman2015
 export satman2015, dominates
 
 import ..Basis:
-    RegressionSetting, @extractRegressionSetting, designMatrix, responseVector, applyColumns
-import ..OrdinaryLeastSquares: ols, predict, residuals, coef
-import ..Diagnostics: mahalanobisSquaredMatrix
+    RegressionSetting, @extractRegressionSetting, designMatrix, responseVector
+import ..OrdinaryLeastSquares: ols, coef
 import ..LTS: iterateCSteps
-import Distributions: median, cov, mean
-import LinearAlgebra: diag
+import Distributions: median
 import DataFrames: DataFrame
-import ..Basis: zstandardize
 
 
 """
@@ -225,12 +222,13 @@ Perform Satman (2015) algorithm for the given regression setting.
 
 # Description 
 The algorithm starts with sorting the design matrix using the Non-dominated sorting algorithm.
-An initial basic subset is then constructed using the ranks obtained in previous stage. After many 
-C-steps, observations with high standardized residuals are reported to be outliers.
+An initial basic subset is then constructed using the observations in the middle of the ranks obtained 
+in previous stage. C-steps are iterated directly on this basic subset until the subset of h observations 
+does not change. Finally, observations with high standardized residuals are reported to be outliers.
 
 
 # Output
-- `["outliers]`": Array of indices of outliers.
+- `["outliers"]`: Array of indices of outliers.
 - `[betas]`: Array of regression coefficients.
 - `[residuals]`: Array of residuals.
 - `[standardized_residuals]`: Array of standardized residuals.
@@ -241,7 +239,7 @@ C-steps, observations with high standardized residuals are reported to be outlie
 julia> eg0001 = createRegressionSetting(@formula(y ~ x1 + x2 + x3), hbk);
 julia> satman2015(reg0001)
 Dict{Any,Any} with 1 entry:
-  "outliers" => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 47]
+  "outliers" => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 53]
 
 ```
 
@@ -268,19 +266,12 @@ function satman2015(X::AbstractMatrix{Float64}, y::AbstractVector{Float64})
     basic_center_indices = midlist(n, p)
     basic_subset_indices = ranks_ordering[basic_center_indices]
 
-    meanvector = applyColumns(mean, X[basic_subset_indices, :])
-    covmat = cov(X[basic_subset_indices, :])
-    mhs::Union{Nothing, Matrix} = mahalanobisSquaredMatrix(X, meanvector = meanvector, covmatrix = covmat)
-    if mhs isa Nothing
-        md2 = zeros(Float64, n)
-    else
-        md2 = diag(mhs)
-    end
-    md = sqrt.(md2)
-    sorted_indices = sortperm(md)
-    best_h_indices = sorted_indices[1:h]
-
-    _, bestset = iterateCSteps(X, y, best_h_indices, h)
+    # The basic subset is passed directly to the C-steps, as in the paper.
+    # `iterateCSteps` stops when the objective changes by less than `eps`. The smallest 
+    # positive threshold means "until the h-subset does not change", so the result does 
+    # not depend on the unit of y.
+    _, bestset = iterateCSteps(
+        X, y, basic_subset_indices, h, eps = floatmin(Float64), maxiter = 1000)
 
     olsreg = ols(X[bestset, :], y[bestset])
     betas = coef(olsreg)
