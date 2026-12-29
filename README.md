@@ -28,6 +28,7 @@ A Julia package for outlier detection in linear regression.
 - Kianifard & Swallow (1989)
 - Least Absolute Deviations (LAD)
 - Least Median of Squares 
+- Least Trimmed Differences
 - Least Trimmed Absolute Deviations (LTA)
 - Least Trimmed Squares 
 - Marchette & Solka (2003) Data Images
@@ -87,6 +88,7 @@ using LinRegOutliers
 reg = createRegressionSetting(@formula(calls ~ year), phones)
 
 lts(reg)["outliers"]    # [14, 15, 16, 17, 18, 19, 20, 21]
+ltd(reg)["outliers"]    # robust fit based on pairwise differences
 hs93(reg)["outliers"]   # [14, 15, 16, 17, 18, 19, 20, 21]
 smr98(reg)["outliers"]  # [15, 16, ..., 24]
 ```
@@ -106,6 +108,7 @@ df = DataFrame(x = x, y = y)
 reg = createRegressionSetting(@formula(y ~ x), df)
 
 lts(reg)["outliers"]    # [1, 2, 3]
+ltd(reg)["outliers"]    # [1, 2, 3]
 hs93(reg)["outliers"]   # [1, 2, 3]
 smr98(reg)["outliers"]  # [1, 2, 3, 7]
 ```

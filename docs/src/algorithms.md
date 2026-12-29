@@ -20,6 +20,11 @@ LinRegOutliers.smr98
 LinRegOutliers.lms
 ```
 
+## Least Trimmed Differences
+```@docs
+LinRegOutliers.ltd
+```
+
 ## Least Trimmed Squares
 ```@docs
 LinRegOutliers.lts

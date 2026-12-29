@@ -41,9 +41,27 @@ end
 
 Perform least trimmed differences regression.
 
-The estimator fits LTS to all pairwise differences of the observations, using
-the smallest quartile of squared pairwise residual differences. The intercept
-is then estimated as the median of the original residuals.
+The estimator fits LTS to all pairwise response and predictor differences,
+using the smallest quartile of squared pairwise residual differences. The
+intercept is then estimated as the median of the original residuals.
+
+# Arguments
+- `setting::RegressionSetting`: A regression setting object.
+- `iters::Int`: Number of random initial subsets.
+- `crit::Float64`: Threshold for standardized residuals classified as outliers.
+- `earlystop::Bool`: Stop after 100 iterations without improving the objective.
+
+# Output
+- `"betas"`: Estimated regression coefficients.
+- `"S"`: Robust residual scale estimate.
+- `"outliers"`: Indices of observations whose standardized residual exceeds `crit`.
+- `"scaled.residuals"`: Standardized original residuals.
+- `"objective"`: Sum of the smallest quartile of squared pairwise residual differences.
+
+# References
+Stromberg, Arnold J., Ola Hössjer, and Douglas M. Hawkins. "The Least Trimmed
+Differences Regression Estimator and Alternatives." Journal of the American
+Statistical Association 95.451 (2000): 853-864.
 """
 function ltd(
     setting::RegressionSetting;
