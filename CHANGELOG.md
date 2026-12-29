@@ -1,4 +1,7 @@
-# v0.11.13 (Upcoming Release)
+# v0.11.14 (Upcoming Release)
+
+
+# v0.11.13
 
 - Implement the Least Trimmed Differences regression estimator (`ltd()`), using LTS on pairwise response and predictor differences.
 - Fix `satman2015()`: the basic subset selected by non-dominated sorting is now used as the start of the C-steps. Previously, the C-steps started from the first `h` rows of the data for models with an intercept. The results of `satman2015()` and the `"sat15"` method of `detectOutliers()` change.
