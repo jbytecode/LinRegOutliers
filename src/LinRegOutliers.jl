@@ -105,6 +105,10 @@ import .LMS: lms
 include("lts.jl")
 import .LTS: lts
 
+# Stromberg, Hössjer & Hawkins' Least Trimmed Differences estimator
+include("ltd.jl")
+import .LTD: ltd
+
 # Yohai's MM estimator
 include("mm.jl")
 import .Yohai87: mm
@@ -289,6 +293,7 @@ export smr98
 export asm2000
 export lms
 export lts
+export ltd
 export mm
 export huber
 export mve, mcd
