@@ -22,7 +22,7 @@ import ..Basis:
 	RegressionSetting, @extractRegressionSetting, designMatrix, responseVector, applyColumns
 import ..OrdinaryLeastSquares: ols, coef, residuals, predict
 import Distributions: mean, std, cov, median, FDist, quantile
-import LinearAlgebra: det
+import LinearAlgebra: det, inv, rank
 import DataFrames: DataFrame
 
 
@@ -106,7 +106,7 @@ function mahalanobisBetweenPairs(dataMatrix::AbstractMatrix{Float64})::Union{Not
 	
     n = size(dataMatrix, 1)
 	
-    d = Array{Float64, 2}(undef, n, n)
+    d = zeros(Float64, n, n)
 	
     covmat = cov(dataMatrix)
 	
@@ -202,12 +202,15 @@ end
 
 function dffit(X::AbstractMatrix{Float64}, y::AbstractVector{Float64}, i::Int)::Float64
 	n = size(X, 1)
-	indices = [j for j ∈ 1:n if i != j]
+	1 <= i <= n || throw(BoundsError(X, i))
 	olsfull = ols(X, y)
-	Xsub = X[indices, :]
-	ysub = y[indices]
-	olsjacknife = ols(Xsub, ysub)
-	return predict(olsfull, X)[i] - predict(olsjacknife, X)[i]
+	n, p = size(X)
+	n > p || throw(ArgumentError("DFFIT requires more observations than coefficients"))
+	rank(X) == p || throw(ArgumentError("DFFIT requires a full-column-rank design matrix"))
+	res = residuals(olsfull)
+	xtxinv = inv(X' * X)
+	h = vec(sum((X * xtxinv) .* X, dims = 2))
+	return res[i] * h[i] / (1.0 - h[i])
 end
 
 
@@ -216,6 +219,10 @@ end
 	dffits(setting)
 
 Calculate `dffit` for all observations.
+
+DFFITS is the standardized fitted-value change
+`(hat y_i - hat y_(i))/(s_(i) * sqrt(h_ii))`, where the subscript `(i)`
+denotes deletion of observation `i`.
 
 # Arguments 
 - `setting::RegressionSetting`: A regression setting object.
@@ -257,14 +264,35 @@ Belsley, David A., Edwin Kuh, and Roy E. Welsch. Regression diagnostics:
 Identifying influential data and sources of collinearity. Vol. 571. John Wiley & Sons, 2005.
 """
 function dffits(setting::RegressionSetting)::AbstractVector{Float64}
-	n = size(setting.data, 1)
-	result = [dffit(setting, i) for i ∈ 1:n]
-	return result
+	X, y = @extractRegressionSetting setting
+	return dffits(X, y)
 end
 
 function dffits(X::AbstractMatrix{Float64}, y::AbstractVector{Float64})::AbstractVector{Float64}
-	n = size(X, 1)
-	result = [dffit(X, y, i) for i ∈ 1:n]
+	n, p = size(X)
+	n > p || throw(ArgumentError("DFFITS requires more observations than coefficients"))
+	rank(X) == p || throw(ArgumentError("DFFITS requires a full-column-rank design matrix"))
+	n - p > 1 || throw(ArgumentError("DFFITS requires at least 2 residual degrees of freedom"))
+
+	olsfull = ols(X, y)
+	res = residuals(olsfull)
+	sse = sum(abs2, res)
+	xtxinv = inv(X' * X)
+	h = vec(sum((X * xtxinv) .* X, dims = 2))
+
+	result = Vector{Float64}(undef, n)
+	for i in 1:n
+		if h[i] >= 1.0
+			throw(ArgumentError("DFFITS is undefined for an observation with leverage 1"))
+		end
+		deleted_sse = sse - res[i]^2 / (1.0 - h[i])
+		sminus = deleted_sse <= eps(Float64) * max(sse, 1.0) ?
+			0.0 :
+			sqrt(deleted_sse / (n - p - 1))
+		result[i] = iszero(sminus) ?
+			0.0 :
+			res[i] / (sminus * sqrt(1.0 - h[i])) * sqrt(h[i] / (1.0 - h[i]))
+	end
 	return result
 end
 
@@ -292,6 +320,9 @@ function hatmatrix(setting::RegressionSetting)::AbstractMatrix{Float64}
 end
 
 function hatmatrix(X::AbstractMatrix{Float64})::AbstractMatrix{Float64}
+	n, p = size(X)
+	n > p || throw(ArgumentError("Hat matrix requires more observations than coefficients"))
+	rank(X) == p || throw(ArgumentError("Hat matrix requires a full-column-rank design matrix"))
 	return X * inv(X'X) * X'
 end
 
@@ -341,12 +372,14 @@ function studentizedResiduals(setting::RegressionSetting)::AbstractVector{Float6
 end
 
 function studentizedResiduals(X::AbstractMatrix{Float64}, y::AbstractVector{Float64})::AbstractVector{Float64}
-	olsreg = ols(X, y)
 	n, p = size(X)
+	n > p || throw(ArgumentError("Studentized residuals require more observations than coefficients"))
+	rank(X) == p || throw(ArgumentError("Studentized residuals require a full-column-rank design matrix"))
+	olsreg = ols(X, y)
 	e = residuals(olsreg)
 	s = sqrt(sum(e .^ 2.0) / (n - p))
-	hat = hatmatrix(X)
-	stde = [e[i] / (s * sqrt(1.0 - hat[i, i])) for i ∈ 1:n]
+	h = vec(sum((X * inv(X'X)) .* X, dims = 2))
+	stde = [e[i] / (s * sqrt(1.0 - h[i])) for i ∈ 1:n]
 	return stde
 end
 
@@ -398,11 +431,13 @@ end
 
 
 function adjustedResiduals(X::AbstractMatrix{Float64}, y::AbstractVector{Float64})::AbstractVector{Float64}
+	n, p = size(X)
+	n > p || throw(ArgumentError("Adjusted residuals require more observations than coefficients"))
+	rank(X) == p || throw(ArgumentError("Adjusted residuals require a full-column-rank design matrix"))
 	olsreg = ols(X, y)
-	n = size(X, 1)
 	e = residuals(olsreg)
-	hat = hatmatrix(X)
-	stde = [e[i] / (sqrt(1 - hat[i, i])) for i ∈ 1:n]
+	h = vec(sum((X * inv(X'X)) .* X, dims = 2))
+	stde = [e[i] / (sqrt(1 - h[i])) for i ∈ 1:n]
 	return stde
 end
 
@@ -434,12 +469,15 @@ end
 
 function jacknifedS(X::AbstractMatrix{Float64}, y::AbstractVector{Float64}, k::Int)::Float64
 	n, p = size(X)
-	indices = [i for i ∈ 1:n if i != k]
-	Xsub = X[indices, :]
-	ysub = y[indices]
-	olsreg = ols(Xsub, ysub)
-	e = residuals(olsreg)
-	s = sqrt(sum(e .^ 2.0) / (n - p - 1))
+	1 <= k <= n || throw(BoundsError(X, k))
+	n - p > 1 || throw(ArgumentError("Jackknife scale requires at least 2 residual degrees of freedom"))
+	rank(X) == p || throw(ArgumentError("Jackknife scale requires a full-column-rank design matrix"))
+	res = residuals(ols(X, y))
+	sse = sum(abs2, res)
+	h = vec(sum((X * inv(X'X)) .* X, dims = 2))
+	h[k] < 1.0 || throw(ArgumentError("Jackknife scale is undefined for an observation with leverage 1"))
+	sseminus = sse - res[k]^2 / (1.0 - h[k])
+	s = sqrt(max(0.0, sseminus) / (n - p - 1))
 	return s
 end
 
@@ -496,13 +534,15 @@ end
 
 function cooks(X::AbstractMatrix{Float64}, y::AbstractVector{Float64})::AbstractVector{Float64}
 	n, p = size(X)
+	n > p || throw(ArgumentError("Cook's distance requires more observations than coefficients"))
+	rank(X) == p || throw(ArgumentError("Cook's distance requires a full-column-rank design matrix"))
 	olsreg = ols(X, y)
 	res = residuals(olsreg)
-	hat = hatmatrix(X)
 	s2 = sum(res .* res) / (n - p)
+	h = vec(sum((X * inv(X'X)) .* X, dims = 2))
 	d = Array{Float64, 1}(undef, n)
 	for i ∈ 1:n
-		d[i] = ((res[i]^2.0) / (p * s2)) * (hat[i, i] / (1 - hat[i, i])^2.0)
+		d[i] = ((res[i]^2.0) / (p * s2)) * (h[i] / (1 - h[i])^2.0)
 	end
 	return d
 end
@@ -532,7 +572,7 @@ end
 function cooksoutliers(X::AbstractMatrix{Float64}, y::AbstractVector{Float64}; alpha::Float64 = 0.5)::Dict
 	n, p = size(X)
 	d = cooks(X, y)
-	cutoff = cookscritical(n, p)
+	cutoff = cookscritical(n, p, alpha = alpha)
 	potentials = filter(i -> d[i] >= cutoff, 1:n)
 	return Dict("distance" => d, "cutoff" => cutoff, "potentials" => potentials)
 end
@@ -590,6 +630,10 @@ end
 
 Apply DFBETA diagnostic of all of the observations for a given regression setting.
 
+DFBETAS standardizes each DFBETA coefficient change by
+`s_(i) * sqrt((X'X)^(-1)[j,j])`, where `s_(i)` is the residual standard
+error after deleting observation `i`.
+
 # Arguments
 - `setting::RegressionSetting`: A regression setting object.
 
@@ -598,13 +642,39 @@ See also: [`dfbeta`](@ref)
 """
 function dfbetas(setting)
 	y = responseVector(setting)
-	results = map(i -> dfbeta(setting, i), 1:length(y))
-	return mapreduce(permutedims, vcat, results)
+	X = designMatrix(setting)
+	return dfbetas(X, y)
 end
 
 function dfbetas(X::AbstractMatrix{Float64}, y::AbstractVector{Float64})
-	results = map(i -> dfbeta(X, y, i), 1:length(y))
-	return mapreduce(permutedims, vcat, results)
+	n, p = size(X)
+	n > p || throw(ArgumentError("DFBETAS requires more observations than coefficients"))
+	rank(X) == p || throw(ArgumentError("DFBETAS requires a full-column-rank design matrix"))
+	n - p > 1 || throw(ArgumentError("DFBETAS requires at least 2 residual degrees of freedom"))
+
+	olsfull = ols(X, y)
+	res = residuals(olsfull)
+	sse = sum(abs2, res)
+	xtxinv = inv(X' * X)
+	h = vec(sum((X * xtxinv) .* X, dims = 2))
+	results = Matrix{Float64}(undef, n, p)
+
+	for i in 1:n
+		if h[i] >= 1.0
+			throw(ArgumentError("DFBETAS is undefined for an observation with leverage 1"))
+		end
+		dfbeta_i = xtxinv * X[i, :] * res[i] / (1.0 - h[i])
+		deleted_sse = sse - res[i]^2 / (1.0 - h[i])
+		sminus = deleted_sse <= eps(Float64) * max(sse, 1.0) ?
+			0.0 :
+			sqrt(deleted_sse / (n - p - 1))
+		for j in 1:p
+			results[i, j] = iszero(sminus) ?
+				0.0 :
+				dfbeta_i[j] / (sminus * sqrt(xtxinv[j, j]))
+		end
+	end
+	return results
 end
 
 
@@ -637,10 +707,18 @@ function dfbeta(
 	omittedIndex::Int,
 )::AbstractVector{Float64}
 	n = length(y)
-	omittedindices = filter(x -> x != omittedIndex, 1:n)
-	regfull = ols(X, y)
-	regomitted = ols(X[omittedindices, :], y[omittedindices])
-	return coef(regfull) .- coef(regomitted)
+	1 <= omittedIndex <= n || throw(BoundsError(X, omittedIndex))
+	n, p = size(X)
+	n > p || throw(ArgumentError("DFBETA requires more observations than coefficients"))
+	rank(X) == p || throw(ArgumentError("DFBETA requires a full-column-rank design matrix"))
+
+	olsfull = ols(X, y)
+	res = residuals(olsfull)
+	xtxinv = inv(X' * X)
+	h = vec(sum((X * xtxinv) .* X, dims = 2))
+	i = omittedIndex
+	h[i] < 1.0 || throw(ArgumentError("DFBETA is undefined for an observation with leverage 1"))
+	return xtxinv * X[i, :] * res[i] / (1.0 - h[i])
 end
 
 
@@ -669,23 +747,18 @@ end
 
 function covratio(X::AbstractMatrix{Float64}, y::AbstractVector{Float64}, omittedIndex::Int)
 	n, p = size(X)
+	1 <= omittedIndex <= n || throw(BoundsError(X, omittedIndex))
+	n > p || throw(ArgumentError("COVRATIO requires more observations than coefficients"))
+	n - p > 1 || throw(ArgumentError("COVRATIO requires at least 2 residual degrees of freedom"))
+	rank(X) == p || throw(ArgumentError("COVRATIO requires a full-column-rank design matrix"))
 	reg = ols(X, y)
 	r = residuals(reg)
 	s2 = sum(r .^ 2.0) / Float64(n - p)
-	xxinv = inv(X'X)
-
-	indices = filter(x -> x != omittedIndex, 1:n)
-
-	Xomitted = X[indices, :]
-	yomitted = y[indices]
-	xxinvomitted = inv(Xomitted' * Xomitted)
-	regomitted = ols(Xomitted, yomitted)
-	resomitted = residuals(regomitted)
-	s2omitted = sum(resomitted .^ 2.0) / Float64(n - p - 1)
-
-	covrat = det(s2omitted * xxinvomitted) / det(s2 * xxinv)
-
-	return covrat
+	h = vec(sum((X * inv(X'X)) .* X, dims = 2))
+	h[omittedIndex] < 1.0 || throw(ArgumentError("COVRATIO is undefined for an observation with leverage 1"))
+	s2omitted = (sum(r .^ 2.0) - r[omittedIndex]^2 / (1.0 - h[omittedIndex])) /
+		Float64(n - p - 1)
+	return (s2omitted / s2)^p / (1.0 - h[omittedIndex])
 end
 
 
@@ -715,16 +788,19 @@ end
 
 function hadimeasure(X::AbstractMatrix{Float64}, y::AbstractVector{Float64}; c::Float64 = 2.0)
 	n, p = size(X)
+	n > p || throw(ArgumentError("Hadi measure requires more observations than coefficients"))
+	rank(X) == p || throw(ArgumentError("Hadi measure requires a full-column-rank design matrix"))
 	reg = ols(X, y)
 	res = residuals(reg)
 	res2 = res .^ 2.0
 	sumres = sum(res2)
-	hat = hatmatrix(X)
+	h = vec(sum((X * inv(X'X)) .* X, dims = 2))
 	H = Array{Float64, 1}(undef, n)
 	for i ∈ 1:n
+		h[i] < 1.0 || throw(ArgumentError("Hadi measure is undefined for an observation with leverage 1"))
 		H[i] =
-			(p * res2[i]) / ((1 - hat[i, i]) * (sumres - res2[i])) +
-			(hat[i, i] / (1 - hat[i, i]))
+			(p * res2[i]) / ((1 - h[i]) * (sumres - res2[i])) +
+			(h[i] / (1 - h[i]))
 	end
 	crit1 = mean(H) + c * std(H)
 	potentials = filter(i -> abs(H[i]) > crit1, 1:n)
@@ -733,7 +809,7 @@ end
 
 
 function dffitcritical(n::Int, p::Int)::Float64
-	return 2.0 * sqrt((p + 1) / (n - p - 1))
+	return 2.0 * sqrt(p / n)
 end
 
 function dfbetacritical(n::Int)::Float64
@@ -746,7 +822,7 @@ function covratiocritical(n::Int, p::Int)::Tuple{Float64, Float64}
 end
 
 function hatcritical(n::Int, p::Int)::Float64
-	return 2.0 * sqrt(p / n)
+	return 2.0 * p / n
 end
 
 function cookscritical(n::Int, p::Int; alpha = 0.5)::Float64
@@ -769,7 +845,7 @@ Diagnose a regression setting and report potential outliers using [`dffits`](@re
 """
 function diagnose(setting::RegressionSetting; alpha = 0.5)
 	X, y = @extractRegressionSetting setting
-	return diagnose(X, y, alpha = 0.5)
+	return diagnose(X, y, alpha = alpha)
 end
 
 
@@ -778,7 +854,7 @@ function diagnose(X::AbstractMatrix{Float64}, y::AbstractVector{Float64}; alpha 
 	resultdffits = dffits(X, y)
 	resultdfbetas = dfbetas(X, y)
 	resultcook = cooks(X, y)
-	hatresult = hatmatrix(X)
+	h = vec(sum((X * inv(X'X)) .* X, dims = 2))
 
 	dffitcrit = dffitcritical(n, p)
 	dfbetacrit = dfbetacritical(n)
@@ -786,8 +862,11 @@ function diagnose(X::AbstractMatrix{Float64}, y::AbstractVector{Float64}; alpha 
 	cookscrit = cookscritical(n, p, alpha = alpha)
 
 	dffitpotential = filter(i -> abs(resultdffits[i]) >= dffitcrit, 1:n)
-	dfbetaspotential = filter(i -> any(x -> (abs(x) > dfbetacrit), resultdfbetas), 1:n)
-	hatpotential = filter(i -> abs(hatresult[i]) > hatcrit, 1:n)
+	dfbetaspotential = filter(
+		i -> any(j -> abs(resultdfbetas[i, j]) > dfbetacrit, 1:p),
+		1:n,
+	)
+	hatpotential = filter(i -> h[i] > hatcrit, 1:n)
 	cookpotential = filter(i -> abs(resultcook[i]) > cookscrit, 1:n)
 
 	return Dict(

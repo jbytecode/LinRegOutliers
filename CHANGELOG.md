@@ -1,5 +1,9 @@
-# v0.11.14 (Upcoming Release)
+# v0.11.14
 
+- Fix DFFITS and DFBETAS implementations. DFFITS now applies deleted residual scale and leverage standardization; DFBETAS now standardizes DFBETA values by deleted residual scale and coefficient standard errors.
+- Speed up DFFIT, DFFITS, DFBETA, and DFBETAS using closed-form leave-one-out formulas instead of refitting the model for every observation.
+- Fix `diagnose()`: DFBETAS are detected row-wise, and the supplied Cook's distance `alpha` is now forwarded.
+- Fix Cook's distance outlier cutoff handling, COVRATIO, jackknife scale, hat leverage detection, and Hadi measure calculations with closed-form or diagonal-hat computations.
 
 # v0.11.13
 
